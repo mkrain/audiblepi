@@ -41,6 +41,25 @@
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>BootSplash</string>
+	<!-- SDK 57 form: points at Expo's built-in scene delegate. SDK 58 generates a
+	     SceneDelegate.swift and uses $(PRODUCT_MODULE_NAME).SceneDelegate instead. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>EXExpoAppSceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
