@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 
 import {
@@ -132,6 +133,7 @@ function ThemedPicker({
 }
 
 export function SettingsScreen() {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
   const instrumentId = useSettingsStore((s) => s.instrumentId);
   const skipStep = useSettingsStore((s) => s.skipStep);
@@ -204,7 +206,12 @@ export function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingTop: insets.top + spacing.md },
+        ]}
+      >
         <SettingRow label="Instrument">
           <ThemedPicker
             testID="picker-instrument"
@@ -320,7 +327,7 @@ const styles = StyleSheet.create({
     // Dropdowns freed the vertical space the wheels took; let the
     // iOS rows breathe.
     ...(Platform.OS === 'ios'
-      ? { marginBottom: spacing.lg, paddingBottom: spacing.md }
+      ? { paddingBottom: spacing.md }
       : null),
   },
   rowLabel: {
