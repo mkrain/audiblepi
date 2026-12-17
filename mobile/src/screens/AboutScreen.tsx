@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import { BUILD_SHA } from '../build-info';
 import { colors, fontSizes, spacing } from '../ui/theme';
 
 const ABOUT = {
@@ -17,7 +18,7 @@ const ABOUT = {
   description: 'Hear the digits of pi as music.',
   additionalNotes:
     'Plays from the embedded 1,000,000-digit file, or calculates digits live with the Machin formula.',
-  version: '2.0.0',
+  version: '2.0.1',
 };
 
 const SECTIONS: { title: string; body: string }[] = [
@@ -29,7 +30,7 @@ The big digit is the base-12 digit at the current position, with the note it pla
 
 The strip has the five notes around the current one. Tap a key to hear that note. Tap more than one at a time to play chords. The small number under each key is the base-10 pi digit at that spot.
 
-Drag the scrubber to jump to any digit. The number above the knob is the exact position.
+Drag the scrubber pill to jump to any digit. The number in the pill is the exact position.
 
 Up Next shows the coming digits. Each card has the base-12 digit and its note. The current digit is highlighted.
 
@@ -81,7 +82,9 @@ export function AboutScreen() {
       <Text style={styles.body}>{ABOUT.additionalNotes}</Text>
 
       <Text style={styles.label}>Version:</Text>
-      <Text style={styles.body}>{ABOUT.version}</Text>
+      <Text testID="about-version" style={styles.body}>
+        {ABOUT.version} ({BUILD_SHA})
+      </Text>
 
       {SECTIONS.map((section) => (
         <View key={section.title} style={styles.section}>

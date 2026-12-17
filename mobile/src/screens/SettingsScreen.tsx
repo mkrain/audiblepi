@@ -7,8 +7,11 @@
  * calculation and navigates to the Player screen to show progress.
  */
 
-import { useCallback } from 'react';
+import { Children, isValidElement, useCallback, useState } from 'react';
 import {
+  Modal,
+  Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -17,6 +20,7 @@ import {
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 
 import {
@@ -55,6 +59,65 @@ function ThemedPicker({
   onValueChange: (value: number) => void;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+
+  // iOS renders Picker as an inline wheel at ~216pt per row, which
+  // stretches the settings list, and height caps/clipping break its
+  // row rendering. Use a dropdown + option list there instead, like
+  // Android's native dropdown.
+  if (Platform.OS === 'ios') {
+    const options = Children.toArray(children)
+      .filter(isValidElement)
+      .map((child) => {
+        const props = child.props as { label: string; value: number };
+        return { label: props.label, value: Number(props.value) };
+      });
+    const selected = options.find((o) => o.value === selectedValue);
+    return (
+      <>
+        <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          style={styles.dropdown}
+          onPress={() => setOpen(true)}
+        >
+          <Text style={styles.dropdownLabel}>{selected?.label ?? ''}</Text>
+          <Text style={styles.dropdownChevron}>{'\u25BE'}</Text>
+        </Pressable>
+        <Modal
+          visible={open}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setOpen(false)}
+        >
+          <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
+            <View style={styles.modalCard}>
+              {options.map((option) => (
+                <Pressable
+                  key={option.value}
+                  style={styles.modalRow}
+                  onPress={() => {
+                    onValueChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.modalRowLabel,
+                      option.value === selectedValue && styles.modalRowSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </Pressable>
+        </Modal>
+      </>
+    );
+  }
+
   return (
     <Picker
       testID={testID}
@@ -70,6 +133,7 @@ function ThemedPicker({
 }
 
 export function SettingsScreen() {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
   const instrumentId = useSettingsStore((s) => s.instrumentId);
   const skipStep = useSettingsStore((s) => s.skipStep);
@@ -142,7 +206,12 @@ export function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingTop: insets.top + spacing.md },
+        ]}
+      >
         <SettingRow label="Instrument">
           <ThemedPicker
             testID="picker-instrument"
@@ -244,18 +313,29 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: spacing.md,
+    // Spread the rows over the full height now that dropdowns freed
+    // the space the wheels took; shorter screens just scroll.
+    ...(Platform.OS === 'ios'
+      ? { flexGrow: 1, justifyContent: 'space-evenly' as const }
+      : null),
   },
   row: {
     marginBottom: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingBottom: spacing.sm,
+    // Dropdowns freed the vertical space the wheels took; let the
+    // iOS rows breathe.
+    ...(Platform.OS === 'ios'
+      ? { paddingBottom: spacing.md }
+      : null),
   },
   rowLabel: {
     color: colors.accent,
     fontSize: fontSizes.small,
     fontWeight: '600',
     marginBottom: spacing.xs,
+    ...(Platform.OS === 'ios' ? { marginBottom: spacing.sm } : null),
   },
   rowControl: {
     minHeight: 48,
@@ -272,6 +352,50 @@ const styles = StyleSheet.create({
   },
   pickerItem: {
     color: colors.text,
+  },
+  dropdown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: 56,
+  },
+  dropdownLabel: {
+    color: colors.text,
+    fontSize: fontSizes.body,
+  },
+  dropdownChevron: {
+    color: colors.accent,
+    fontSize: fontSizes.body,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    paddingVertical: spacing.xs,
+    width: '100%',
+    maxWidth: 360,
+  },
+  modalRow: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  modalRowLabel: {
+    color: colors.text,
+    fontSize: fontSizes.body,
+  },
+  modalRowSelected: {
+    color: colors.accent,
+    fontWeight: '700',
   },
   staticValue: {
     color: colors.text,

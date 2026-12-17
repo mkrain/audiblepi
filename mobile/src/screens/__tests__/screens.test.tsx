@@ -301,7 +301,7 @@ describe('AboutScreen', () => {
       .findAllByType(require('react-native').Text)
       .map((t) => t.props.children);
     const flat = texts.flat(Infinity).join('\n');
-    expect(flat).toContain('2.0.0');
+    expect(flat).toContain('2.0.1');
     expect(flat).toContain('The Player');
     expect(flat).toContain('About Pi');
     expect(flat).toContain('Tips');

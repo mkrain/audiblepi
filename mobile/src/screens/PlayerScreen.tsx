@@ -9,6 +9,7 @@
 import { useCallback, useState } from 'react';
 import {
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -95,14 +96,9 @@ function Scrubber({ value, max }: { value: number; max: number }) {
   // count, unlike percentage strings which don't reliably re-resolve tiny
   // ratio deltas (e.g. skipping 100 of 955,430 digits).
   const fillWidth = Math.max(0, Math.min(trackWidth, ratio * trackWidth));
-  const knobSize = 34;
-  const knobLeft = Math.max(
-    0,
-    Math.min(trackWidth - knobSize, ratio * trackWidth - knobSize / 2),
-  );
-  // Position readout pill follows the knob; clamped so it never leaves the track.
+  // Position readout pill is the knob; clamped so it never leaves the track.
   const labelText = (value + 1).toLocaleString();
-  const labelWidth = 76;
+  const labelWidth = 88;
   const labelLeft = Math.max(
     0,
     Math.min(
@@ -127,19 +123,18 @@ function Scrubber({ value, max }: { value: number; max: number }) {
         onResponderGrant={(e) => seekFromTouch(e.nativeEvent.locationX)}
         onResponderMove={(e) => seekFromTouch(e.nativeEvent.locationX)}
       >
+        <View pointerEvents="none" style={styles.scrubTrackLine} />
         <View
           pointerEvents="none"
           style={[styles.scrubFill, { width: fillWidth }]}
         />
         <View
           pointerEvents="none"
-          style={[styles.scrubKnob, { left: knobLeft }]}
-        />
-        <View
-          pointerEvents="none"
           style={[styles.scrubLabelPill, { left: labelLeft }]}
         >
+          <Text style={styles.scrubPillChevron}>{'‹'}</Text>
           <Text style={styles.scrubLabelPillText}>{labelText}</Text>
+          <Text style={styles.scrubPillChevron}>{'›'}</Text>
         </View>
       </View>
     </View>
@@ -233,7 +228,7 @@ export function PlayerScreen() {
         </Text>
         <Ionicons
           name="arrow-forward"
-          size={40}
+          size={ANDROID ? 32 : 40}
           color={colors.muted}
           // The glyph carries left-side padding; nudge right so it sits
           // optically centered between the digit and the note.
@@ -306,7 +301,7 @@ export function PlayerScreen() {
         >
           <Ionicons
             name={isPlaying ? 'pause' : 'play'}
-            size={40}
+            size={ANDROID ? 32 : 40}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -346,6 +341,29 @@ export function PlayerScreen() {
   );
 }
 
+// The compact sizes exist to fit the staff above the tab bar on
+// Android, where the ad banner and system nav bar eat vertical space.
+// iOS has room to spare, so it keeps the original larger forms.
+const ANDROID = Platform.OS === 'android';
+const sizes = {
+  headerMarginBottom: ANDROID ? spacing.xs : spacing.sm,
+  heroPaddingVertical: ANDROID ? spacing.xs : spacing.sm,
+  heroFontSize: ANDROID ? 40 : 56,
+  stripMarginVertical: ANDROID ? spacing.xs : spacing.sm,
+  stripKeyHeight: ANDROID ? 68 : 92,
+  // Taller scrubber on iOS: bigger drag target, room to spare.
+  scrubTrackHeight: ANDROID ? 40 : 88,
+  scrubLineTop: ANDROID ? 16 : 40,
+  scrubPillTop: ANDROID ? 8 : 28,
+  scrubPillHeight: ANDROID ? 24 : 32,
+  rollPaddingVertical: ANDROID ? spacing.sm : spacing.md,
+  rollLabelMarginBottom: ANDROID ? spacing.xs : spacing.sm,
+  rollCellMinHeight: ANDROID ? 52 : 64,
+  transportMarginTop: ANDROID ? spacing.xs : spacing.sm,
+  transportMarginBottom: ANDROID ? spacing.xs : spacing.md,
+  playButtonSize: ANDROID ? 56 : 72,
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -368,7 +386,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    marginBottom: spacing.sm,
+    marginBottom: sizes.headerMarginBottom,
   },
   counter: {
     color: colors.accent,
@@ -405,11 +423,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: sizes.heroPaddingVertical,
   },
   heroDigitBig: {
     color: colors.accent,
-    fontSize: 56,
+    fontSize: sizes.heroFontSize,
     fontWeight: '200',
     // Fixed width keeps the layout stable across digit values; right-aligned
     // so the digit sits as close to the arrow as the note does (symmetric).
@@ -419,7 +437,7 @@ const styles = StyleSheet.create({
   },
   heroNoteBig: {
     color: colors.text,
-    fontSize: 56,
+    fontSize: sizes.heroFontSize,
     fontWeight: '200',
     // Fixed width for 1-2 char note names ("F" vs "F#"), left-aligned.
     minWidth: 120,
@@ -429,11 +447,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     gap: spacing.xs,
-    marginVertical: spacing.sm,
+    marginVertical: sizes.stripMarginVertical,
   },
   stripKey: {
     flex: 1,
-    height: 92,
+    height: sizes.stripKeyHeight,
     borderRadius: 12,
     backgroundColor: colors.surface,
     borderWidth: 2,
@@ -475,41 +493,47 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.tiny,
   },
   scrubTrack: {
-    height: 72,
+    height: sizes.scrubTrackHeight,
     justifyContent: 'center',
     // Keep the touch target clear of Android's edge back-gesture zones
     // (a drag starting near the screen edge would otherwise minimize the app).
     marginHorizontal: spacing.md,
   },
+  scrubTrackLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: sizes.scrubLineTop,
+    height: 8,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: 4,
+  },
   scrubFill: {
     position: 'absolute',
     left: 0,
-    top: 43,
+    top: sizes.scrubLineTop,
     height: 8,
     backgroundColor: colors.accent,
     borderRadius: 4,
   },
-  scrubKnob: {
-    position: 'absolute',
-    top: 30,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.accent,
-    borderWidth: 3,
-    borderColor: colors.background,
-  },
   scrubLabelPill: {
     position: 'absolute',
-    top: 0,
-    width: 76,
-    height: 24,
-    borderRadius: 12,
+    top: sizes.scrubPillTop,
+    width: 88,
+    height: sizes.scrubPillHeight,
+    borderRadius: sizes.scrubPillHeight / 2,
     backgroundColor: colors.surfaceRaised,
     borderWidth: 1,
     borderColor: colors.accent,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 4,
+  },
+  scrubPillChevron: {
+    color: colors.muted,
+    fontSize: fontSizes.small,
+    fontWeight: '700',
   },
   scrubLabelPillText: {
     color: colors.text,
@@ -519,13 +543,13 @@ const styles = StyleSheet.create({
   },
   rollWrap: {
     width: '100%',
-    paddingVertical: spacing.md,
+    paddingVertical: sizes.rollPaddingVertical,
   },
   rollLabel: {
     color: colors.muted,
     fontSize: fontSizes.tiny,
     letterSpacing: 1,
-    marginBottom: spacing.sm,
+    marginBottom: sizes.rollLabelMarginBottom,
   },
   roll: {
     flexDirection: 'row',
@@ -541,7 +565,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.xs,
     // Taller than wide: periodic-table cell proportions for digit + note.
-    minHeight: 64,
+    minHeight: sizes.rollCellMinHeight,
   },
   rollCellHit: {
     backgroundColor: colors.accentDim,
@@ -585,17 +609,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
     gap: spacing.xl,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
+    marginTop: sizes.transportMarginTop,
+    marginBottom: sizes.transportMarginBottom,
   },
   transportButton: {
     padding: spacing.sm,
   },
   playButton: {
     backgroundColor: colors.accentDim,
-    borderRadius: 36,
-    width: 72,
-    height: 72,
+    borderRadius: sizes.playButtonSize / 2,
+    width: sizes.playButtonSize,
+    height: sizes.playButtonSize,
     alignItems: 'center',
     justifyContent: 'center',
   },

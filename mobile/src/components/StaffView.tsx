@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { getNotesWindow, scrubBySteps, tapNoteAt } from '../playback';
 import { usePlayerStore } from '../state/player';
 import { colors, fontSizes, spacing } from '../ui/theme';
@@ -18,7 +18,8 @@ const EDGE_FADE_PX = 56;
 /** Staff geometry: 5 lines, 12px apart, top line at STAFF_TOP. */
 const STAFF_TOP = 30;
 const LINE_GAP = 12;
-const STAFF_HEIGHT = 120;
+// Shorter on Android to fit above the tab bar; iOS keeps the original.
+const STAFF_HEIGHT = Platform.OS === 'android' ? 104 : 120;
 
 /** Vertical center of each note on the staff (treble, C4–B4). */
 const NOTE_Y: Record<NoteName, number> = {
