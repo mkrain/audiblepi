@@ -306,18 +306,29 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: spacing.md,
+    // Spread the rows over the full height now that dropdowns freed
+    // the space the wheels took; shorter screens just scroll.
+    ...(Platform.OS === 'ios'
+      ? { flexGrow: 1, justifyContent: 'space-evenly' as const }
+      : null),
   },
   row: {
     marginBottom: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingBottom: spacing.sm,
+    // Dropdowns freed the vertical space the wheels took; let the
+    // iOS rows breathe.
+    ...(Platform.OS === 'ios'
+      ? { marginBottom: spacing.lg, paddingBottom: spacing.md }
+      : null),
   },
   rowLabel: {
     color: colors.accent,
     fontSize: fontSizes.small,
     fontWeight: '600',
     marginBottom: spacing.xs,
+    ...(Platform.OS === 'ios' ? { marginBottom: spacing.sm } : null),
   },
   rowControl: {
     minHeight: 48,
@@ -343,7 +354,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    minHeight: 48,
+    minHeight: 56,
   },
   dropdownLabel: {
     color: colors.text,
