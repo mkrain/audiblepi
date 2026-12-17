@@ -18,7 +18,7 @@ const EDGE_FADE_PX = 56;
 /** Staff geometry: 5 lines, 12px apart, top line at STAFF_TOP. */
 const STAFF_TOP = 30;
 const LINE_GAP = 12;
-const STAFF_HEIGHT = 120;
+const STAFF_HEIGHT = 104;
 
 /** Vertical center of each note on the staff (treble, C4–B4). */
 const NOTE_Y: Record<NoteName, number> = {

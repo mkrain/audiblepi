@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   heroDigitBig: {
     color: colors.accent,
-    fontSize: 56,
+    fontSize: 48,
     fontWeight: '200',
     // Fixed width keeps the layout stable across digit values; right-aligned
     // so the digit sits as close to the arrow as the note does (symmetric).
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   heroNoteBig: {
     color: colors.text,
-    fontSize: 56,
+    fontSize: 48,
     fontWeight: '200',
     // Fixed width for 1-2 char note names ("F" vs "F#"), left-aligned.
     minWidth: 120,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   },
   stripKey: {
     flex: 1,
-    height: 92,
+    height: 68,
     borderRadius: 12,
     backgroundColor: colors.surface,
     borderWidth: 2,
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.tiny,
   },
   scrubTrack: {
-    height: 72,
+    height: 52,
     justifyContent: 'center',
     // Keep the touch target clear of Android's edge back-gesture zones
     // (a drag starting near the screen edge would otherwise minimize the app).
@@ -484,14 +484,14 @@ const styles = StyleSheet.create({
   scrubFill: {
     position: 'absolute',
     left: 0,
-    top: 43,
+    top: 31,
     height: 8,
     backgroundColor: colors.accent,
     borderRadius: 4,
   },
   scrubKnob: {
     position: 'absolute',
-    top: 30,
+    top: 18,
     width: 34,
     height: 34,
     borderRadius: 17,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   rollWrap: {
     width: '100%',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
   },
   rollLabel: {
     color: colors.muted,
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.xs,
     // Taller than wide: periodic-table cell proportions for digit + note.
-    minHeight: 64,
+    minHeight: 52,
   },
   rollCellHit: {
     backgroundColor: colors.accentDim,
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: spacing.xl,
     marginTop: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   transportButton: {
     padding: spacing.sm,
