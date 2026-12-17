@@ -22,6 +22,14 @@ const Tab = createBottomTabNavigator<RootTabParamList>();
 export function RootNavigator() {
   return (
     <Tab.Navigator
+      // The ad banner sits below the navigator in App.tsx, wrapped in
+      // its own bottom SafeAreaView, so the tab bar must not also pad
+      // for the system nav bar / home indicator inset — that reserved
+      // the inset twice and left a dead gap under the tab labels,
+      // pushing the player column up into the tab bar on Android.
+      // NOTE: safeAreaInsets is a Navigator prop, not a screen option;
+      // inside screenOptions it is silently ignored.
+      safeAreaInsets={{ bottom: 0 }}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: { backgroundColor: colors.surface },
