@@ -9,6 +9,7 @@
 
 import { useCallback } from 'react';
 import {
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -269,9 +270,14 @@ const styles = StyleSheet.create({
   picker: {
     color: colors.text,
     backgroundColor: colors.surface,
+    // iOS renders the wheel inline at its default ~216pt height, which
+    // stretches each settings row. Cap it; Android uses a dropdown and
+    // keeps its natural height.
+    ...(Platform.OS === 'ios' ? { height: 132 } : null),
   },
   pickerItem: {
     color: colors.text,
+    ...(Platform.OS === 'ios' ? { height: 40, fontSize: 18 } : null),
   },
   staticValue: {
     color: colors.text,
