@@ -7,9 +7,11 @@
  * calculation and navigates to the Player screen to show progress.
  */
 
-import { useCallback } from 'react';
+import { Children, isValidElement, useCallback, useState } from 'react';
 import {
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -56,7 +58,66 @@ function ThemedPicker({
   onValueChange: (value: number) => void;
   children: React.ReactNode;
 }) {
-  const picker = (
+  const [open, setOpen] = useState(false);
+
+  // iOS renders Picker as an inline wheel at ~216pt per row, which
+  // stretches the settings list, and height caps/clipping break its
+  // row rendering. Use a dropdown + option list there instead, like
+  // Android's native dropdown.
+  if (Platform.OS === 'ios') {
+    const options = Children.toArray(children)
+      .filter(isValidElement)
+      .map((child) => {
+        const props = child.props as { label: string; value: number };
+        return { label: props.label, value: Number(props.value) };
+      });
+    const selected = options.find((o) => o.value === selectedValue);
+    return (
+      <>
+        <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          style={styles.dropdown}
+          onPress={() => setOpen(true)}
+        >
+          <Text style={styles.dropdownLabel}>{selected?.label ?? ''}</Text>
+          <Text style={styles.dropdownChevron}>{'\u25BE'}</Text>
+        </Pressable>
+        <Modal
+          visible={open}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setOpen(false)}
+        >
+          <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
+            <View style={styles.modalCard}>
+              {options.map((option) => (
+                <Pressable
+                  key={option.value}
+                  style={styles.modalRow}
+                  onPress={() => {
+                    onValueChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.modalRowLabel,
+                      option.value === selectedValue && styles.modalRowSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </Pressable>
+        </Modal>
+      </>
+    );
+  }
+
+  return (
     <Picker
       testID={testID}
       selectedValue={selectedValue}
@@ -68,13 +129,6 @@ function ThemedPicker({
       {children}
     </Picker>
   );
-  // iOS ignores the height cap on UIPickerView itself, so clip it:
-  // a 132pt window over the natural ~216pt wheel, centered on the
-  // selected row.
-  if (Platform.OS === 'ios') {
-    return <View style={styles.pickerClip}>{picker}</View>;
-  }
-  return picker;
 }
 
 export function SettingsScreen() {
@@ -277,19 +331,53 @@ const styles = StyleSheet.create({
   picker: {
     color: colors.text,
     backgroundColor: colors.surface,
-    // iOS renders the wheel inline at its default ~216pt height, which
-    // stretches each settings row. Cap it; Android uses a dropdown and
-    // keeps its natural height.
-    ...(Platform.OS === 'ios' ? { height: 216, marginTop: -42 } : null),
-  },
-  pickerClip: {
-    height: 132,
-    overflow: 'hidden',
-    backgroundColor: colors.surface,
   },
   pickerItem: {
     color: colors.text,
-    ...(Platform.OS === 'ios' ? { height: 40, fontSize: 18 } : null),
+  },
+  dropdown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: 48,
+  },
+  dropdownLabel: {
+    color: colors.text,
+    fontSize: fontSizes.body,
+  },
+  dropdownChevron: {
+    color: colors.accent,
+    fontSize: fontSizes.body,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    paddingVertical: spacing.xs,
+    width: '100%',
+    maxWidth: 360,
+  },
+  modalRow: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  modalRowLabel: {
+    color: colors.text,
+    fontSize: fontSizes.body,
+  },
+  modalRowSelected: {
+    color: colors.accent,
+    fontWeight: '700',
   },
   staticValue: {
     color: colors.text,
