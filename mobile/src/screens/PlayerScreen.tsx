@@ -95,12 +95,7 @@ function Scrubber({ value, max }: { value: number; max: number }) {
   // count, unlike percentage strings which don't reliably re-resolve tiny
   // ratio deltas (e.g. skipping 100 of 955,430 digits).
   const fillWidth = Math.max(0, Math.min(trackWidth, ratio * trackWidth));
-  const knobSize = 34;
-  const knobLeft = Math.max(
-    0,
-    Math.min(trackWidth - knobSize, ratio * trackWidth - knobSize / 2),
-  );
-  // Position readout pill follows the knob; clamped so it never leaves the track.
+  // Position readout pill is the knob; clamped so it never leaves the track.
   const labelText = (value + 1).toLocaleString();
   const labelWidth = 76;
   const labelLeft = Math.max(
@@ -130,10 +125,6 @@ function Scrubber({ value, max }: { value: number; max: number }) {
         <View
           pointerEvents="none"
           style={[styles.scrubFill, { width: fillWidth }]}
-        />
-        <View
-          pointerEvents="none"
-          style={[styles.scrubKnob, { left: knobLeft }]}
         />
         <View
           pointerEvents="none"
@@ -233,7 +224,7 @@ export function PlayerScreen() {
         </Text>
         <Ionicons
           name="arrow-forward"
-          size={40}
+          size={32}
           color={colors.muted}
           // The glyph carries left-side padding; nudge right so it sits
           // optically centered between the digit and the note.
@@ -306,7 +297,7 @@ export function PlayerScreen() {
         >
           <Ionicons
             name={isPlaying ? 'pause' : 'play'}
-            size={40}
+            size={32}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -368,7 +359,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   counter: {
     color: colors.accent,
@@ -405,11 +396,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   heroDigitBig: {
     color: colors.accent,
-    fontSize: 48,
+    fontSize: 40,
     fontWeight: '200',
     // Fixed width keeps the layout stable across digit values; right-aligned
     // so the digit sits as close to the arrow as the note does (symmetric).
@@ -419,7 +410,7 @@ const styles = StyleSheet.create({
   },
   heroNoteBig: {
     color: colors.text,
-    fontSize: 48,
+    fontSize: 40,
     fontWeight: '200',
     // Fixed width for 1-2 char note names ("F" vs "F#"), left-aligned.
     minWidth: 120,
@@ -429,7 +420,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     gap: spacing.xs,
-    marginVertical: spacing.sm,
+    marginVertical: spacing.xs,
   },
   stripKey: {
     flex: 1,
@@ -475,7 +466,7 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.tiny,
   },
   scrubTrack: {
-    height: 52,
+    height: 40,
     justifyContent: 'center',
     // Keep the touch target clear of Android's edge back-gesture zones
     // (a drag starting near the screen edge would otherwise minimize the app).
@@ -484,24 +475,14 @@ const styles = StyleSheet.create({
   scrubFill: {
     position: 'absolute',
     left: 0,
-    top: 31,
+    top: 16,
     height: 8,
     backgroundColor: colors.accent,
     borderRadius: 4,
   },
-  scrubKnob: {
-    position: 'absolute',
-    top: 18,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.accent,
-    borderWidth: 3,
-    borderColor: colors.background,
-  },
   scrubLabelPill: {
     position: 'absolute',
-    top: 0,
+    top: 8,
     width: 76,
     height: 24,
     borderRadius: 12,
@@ -525,7 +506,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: fontSizes.tiny,
     letterSpacing: 1,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   roll: {
     flexDirection: 'row',
@@ -585,17 +566,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
     gap: spacing.xl,
-    marginTop: spacing.sm,
-    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.xs,
   },
   transportButton: {
     padding: spacing.sm,
   },
   playButton: {
     backgroundColor: colors.accentDim,
-    borderRadius: 36,
-    width: 72,
-    height: 72,
+    borderRadius: 28,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
