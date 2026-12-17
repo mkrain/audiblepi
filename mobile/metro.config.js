@@ -14,10 +14,15 @@ try {
     cwd: __dirname,
     encoding: 'utf8',
   }).trim();
-  const dirty = execSync('git status --porcelain', {
-    cwd: __dirname,
-    encoding: 'utf8',
-  }).trim();
+  // Exclude build-info.ts itself: stamping it makes the tree dirty,
+  // which would otherwise mark every build "-dirty" forever.
+  const dirty = execSync(
+    "git status --porcelain -- . ':(exclude)src/build-info.ts'",
+    {
+      cwd: __dirname,
+      encoding: 'utf8',
+    },
+  ).trim();
   const buildSha = dirty ? `${sha}-dirty` : sha;
   const buildInfoPath = path.join(__dirname, 'src', 'build-info.ts');
   const current = fs.readFileSync(buildInfoPath, 'utf8');
