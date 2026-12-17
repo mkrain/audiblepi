@@ -97,7 +97,7 @@ function Scrubber({ value, max }: { value: number; max: number }) {
   const fillWidth = Math.max(0, Math.min(trackWidth, ratio * trackWidth));
   // Position readout pill is the knob; clamped so it never leaves the track.
   const labelText = (value + 1).toLocaleString();
-  const labelWidth = 76;
+  const labelWidth = 88;
   const labelLeft = Math.max(
     0,
     Math.min(
@@ -122,6 +122,7 @@ function Scrubber({ value, max }: { value: number; max: number }) {
         onResponderGrant={(e) => seekFromTouch(e.nativeEvent.locationX)}
         onResponderMove={(e) => seekFromTouch(e.nativeEvent.locationX)}
       >
+        <View pointerEvents="none" style={styles.scrubTrackLine} />
         <View
           pointerEvents="none"
           style={[styles.scrubFill, { width: fillWidth }]}
@@ -130,7 +131,9 @@ function Scrubber({ value, max }: { value: number; max: number }) {
           pointerEvents="none"
           style={[styles.scrubLabelPill, { left: labelLeft }]}
         >
+          <Text style={styles.scrubPillChevron}>{'‹'}</Text>
           <Text style={styles.scrubLabelPillText}>{labelText}</Text>
+          <Text style={styles.scrubPillChevron}>{'›'}</Text>
         </View>
       </View>
     </View>
@@ -472,6 +475,15 @@ const styles = StyleSheet.create({
     // (a drag starting near the screen edge would otherwise minimize the app).
     marginHorizontal: spacing.md,
   },
+  scrubTrackLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 16,
+    height: 8,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: 4,
+  },
   scrubFill: {
     position: 'absolute',
     left: 0,
@@ -483,14 +495,21 @@ const styles = StyleSheet.create({
   scrubLabelPill: {
     position: 'absolute',
     top: 8,
-    width: 76,
+    width: 88,
     height: 24,
     borderRadius: 12,
     backgroundColor: colors.surfaceRaised,
     borderWidth: 1,
     borderColor: colors.accent,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 4,
+  },
+  scrubPillChevron: {
+    color: colors.muted,
+    fontSize: fontSizes.small,
+    fontWeight: '700',
   },
   scrubLabelPillText: {
     color: colors.text,
