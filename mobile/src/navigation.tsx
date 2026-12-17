@@ -5,6 +5,7 @@
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { Platform } from 'react-native';
 
 import { AboutScreen } from './screens/AboutScreen';
 import { PlayerScreen } from './screens/PlayerScreen';
@@ -29,7 +30,7 @@ export function RootNavigator() {
       // pushing the player column up into the tab bar on Android.
       // NOTE: safeAreaInsets is a Navigator prop, not a screen option;
       // inside screenOptions it is silently ignored.
-      safeAreaInsets={{ bottom: 0 }}
+      safeAreaInsets={Platform.OS === 'android' ? { bottom: 0 } : undefined}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: { backgroundColor: colors.surface },
