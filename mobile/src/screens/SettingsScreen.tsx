@@ -56,7 +56,7 @@ function ThemedPicker({
   onValueChange: (value: number) => void;
   children: React.ReactNode;
 }) {
-  return (
+  const picker = (
     <Picker
       testID={testID}
       selectedValue={selectedValue}
@@ -68,6 +68,13 @@ function ThemedPicker({
       {children}
     </Picker>
   );
+  // iOS ignores the height cap on UIPickerView itself, so clip it:
+  // a 132pt window over the natural ~216pt wheel, centered on the
+  // selected row.
+  if (Platform.OS === 'ios') {
+    return <View style={styles.pickerClip}>{picker}</View>;
+  }
+  return picker;
 }
 
 export function SettingsScreen() {
@@ -273,7 +280,12 @@ const styles = StyleSheet.create({
     // iOS renders the wheel inline at its default ~216pt height, which
     // stretches each settings row. Cap it; Android uses a dropdown and
     // keeps its natural height.
-    ...(Platform.OS === 'ios' ? { height: 132 } : null),
+    ...(Platform.OS === 'ios' ? { height: 216, marginTop: -42 } : null),
+  },
+  pickerClip: {
+    height: 132,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
   },
   pickerItem: {
     color: colors.text,
