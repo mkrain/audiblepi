@@ -18,7 +18,7 @@ const ABOUT = {
   description: 'Hear the digits of pi as music.',
   additionalNotes:
     'Plays from the embedded 1,000,000-digit file, or calculates digits live with the Machin formula.',
-  version: '2.0.0',
+  version: '2.0.1',
 };
 
 const SECTIONS: { title: string; body: string }[] = [
